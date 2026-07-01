@@ -1,0 +1,566 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hadi Engine - File Converter</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #F5F5F5;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Header */
+        .logo {
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 40px;
+        }
+
+        .logo-red {
+            color: #D12B4B;
+        }
+
+        .logo-black {
+            color: #1F2937;
+        }
+
+        /* Hero */
+        .hero-title {
+            text-align: center;
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 10px;
+        }
+
+        .hero-subtitle {
+            text-align: center;
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            color: #4B5563;
+            margin-bottom: 40px;
+        }
+
+        /* Upload Box */
+        .upload-box {
+            background: #D12B4B;
+            border: 2px dashed #FF9FB0;
+            border-radius: 40px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .upload-box:hover {
+            background: #b81e43;
+            border-color: #ff6b8a;
+        }
+
+        .upload-box .icon {
+            font-size: 48px;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .upload-box .text {
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .upload-box .sub-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .upload-box input[type="file"] {
+            display: none;
+        }
+
+        /* Tool Selector */
+        .tool-selector {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .tool-btn {
+            padding: 12px 16px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 14px;
+            color: #374151;
+            text-align: center;
+        }
+
+        .tool-btn:hover {
+            border-color: #D12B4B;
+            background: #FFF5F7;
+            color: #D12B4B;
+        }
+
+        .tool-btn.active {
+            border-color: #D12B4B;
+            background: #D12B4B;
+            color: white;
+        }
+
+        .tool-btn i {
+            margin-right: 8px;
+        }
+
+        /* Features */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px dashed #CBD5E1;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .feature-card .icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card .label {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1F2937;
+        }
+
+        /* Results */
+        #result-container {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .result-card .file-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .download-btn {
+            background: #D12B4B;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .download-btn:hover {
+            background: #b81e43;
+            transform: scale(1.05);
+        }
+
+        .download-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #D12B4B;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #E5E7EB;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #D12B4B, #FF6B8A);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .tool-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .upload-box .text {
+                font-size: 18px;
+            }
+            
+            .logo {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Logo -->
+        <div class="logo">
+            <span class="logo-red">hadi</span>
+            <span class="logo-black">engine</span>
+        </div>
+
+        <!-- Hero -->
+        <div class="hero-title">File Converter Suite</div>
+        <div class="hero-subtitle">
+            Convert, merge, and split files effortlessly
+        </div>
+
+        <!-- Tool Selector -->
+        <div class="tool-selector">
+            <div class="tool-grid">
+                <button class="tool-btn active" data-tool="pdf-to-word">
+                    <i class="fas fa-file-pdf"></i> PDF → Word
+                </button>
+                <button class="tool-btn" data-tool="word-to-pdf">
+                    <i class="fas fa-file-word"></i> Word → PDF
+                </button>
+                <button class="tool-btn" data-tool="ppt-to-pdf">
+                    <i class="fas fa-file-powerpoint"></i> PPT → PDF
+                </button>
+                <button class="tool-btn" data-tool="pdf-to-ppt">
+                    <i class="fas fa-file-pdf"></i> PDF → PPT
+                </button>
+                <button class="tool-btn" data-tool="pdf-to-excel">
+                    <i class="fas fa-file-pdf"></i> PDF → Excel
+                </button>
+                <button class="tool-btn" data-tool="excel-to-pdf">
+                    <i class="fas fa-file-excel"></i> Excel → PDF
+                </button>
+                <button class="tool-btn" data-tool="merge-pdf">
+                    <i class="fas fa-object-group"></i> Merge PDF
+                </button>
+                <button class="tool-btn" data-tool="split-pdf">
+                    <i class="fas fa-object-ungroup"></i> Split PDF
+                </button>
+            </div>
+        </div>
+
+        <!-- Upload Box -->
+        <div class="upload-box" id="uploadBox">
+            <div class="icon">
+                <i class="fas fa-cloud-upload-alt"></i>
+            </div>
+            <div class="text">Upload or drag &amp; drop your files</div>
+            <div class="sub-text">
+                <span id="fileLimit">200MB</span> per file · Multiple formats supported
+            </div>
+            <input type="file" id="fileInput" multiple>
+        </div>
+
+        <div id="fileInfo"></div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing your file...</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- Result -->
+        <div id="result-container">
+            <div class="result-card">
+                <div class="file-info">
+                    <div>
+                        <i class="fas fa-check-circle" style="color: #10B981; font-size: 24px;"></i>
+                        <span style="font-weight: 600; margin-left: 10px;">Conversion Complete!</span>
+                    </div>
+                    <div>
+                        <button class="download-btn" id="downloadBtn">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="features">
+            <div class="feature-card">
+                <div class="icon">🛡️</div>
+                <div class="label">Privacy-focused</div>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📝</div>
+                <div class="label">Easy to use</div>
+            </div>
+            <div class="feature-card">
+                <div class="icon">⚡</div>
+                <div class="label">Lightning-fast</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000'; // Change to your domain
+        let currentTool = 'pdf-to-word';
+        let selectedFiles = [];
+        let resultUrl = '';
+
+        // Tool selection
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentTool = this.dataset.tool;
+                updateUploadLabel();
+                clearResults();
+            });
+        });
+
+        function updateUploadLabel() {
+            const labels = {
+                'pdf-to-word': 'Upload PDF to convert to Word',
+                'word-to-pdf': 'Upload Word to convert to PDF',
+                'ppt-to-pdf': 'Upload PPT to convert to PDF',
+                'pdf-to-ppt': 'Upload PDF to convert to PPT',
+                'pdf-to-excel': 'Upload PDF to convert to Excel',
+                'excel-to-pdf': 'Upload Excel to convert to PDF',
+                'merge-pdf': 'Upload multiple PDFs to merge',
+                'split-pdf': 'Upload PDF to split'
+            };
+            const text = document.querySelector('.upload-box .text');
+            text.textContent = labels[currentTool] || 'Upload your files';
+        }
+
+        // Upload box click
+        document.getElementById('uploadBox').addEventListener('click', function(e) {
+            if (e.target.tagName !== 'INPUT') {
+                document.getElementById('fileInput').click();
+            }
+        });
+
+        // File input change
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            selectedFiles = Array.from(this.files);
+            if (selectedFiles.length > 0) {
+                handleUpload();
+            }
+        });
+
+        // Drag and drop
+        const uploadBox = document.getElementById('uploadBox');
+        uploadBox.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.background = '#b81e43';
+        });
+
+        uploadBox.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.background = '#D12B4B';
+        });
+
+        uploadBox.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.background = '#D12B4B';
+            const files = e.dataTransfer.files;
+            selectedFiles = Array.from(files);
+            if (selectedFiles.length > 0) {
+                handleUpload();
+            }
+        });
+
+        async function handleUpload() {
+            const loading = document.getElementById('loading');
+            const progressFill = document.getElementById('progressFill');
+            
+            loading.style.display = 'block';
+            document.querySelector('.progress-bar').style.display = 'block';
+            
+            try {
+                const formData = new FormData();
+                selectedFiles.forEach(file => {
+                    formData.append('files', file);
+                });
+
+                // Determine endpoint
+                const endpoints = {
+                    'pdf-to-word': '/convert/pdf-to-word',
+                    'word-to-pdf': '/convert/word-to-pdf',
+                    'ppt-to-pdf': '/convert/ppt-to-pdf',
+                    'pdf-to-ppt': '/convert/pdf-to-ppt',
+                    'pdf-to-excel': '/convert/pdf-to-excel',
+                    'excel-to-pdf': '/convert/excel-to-pdf',
+                    'merge-pdf': '/pdf/merge',
+                    'split-pdf': '/pdf/split'
+                };
+
+                const endpoint = endpoints[currentTool];
+                const url = `${API_URL}${endpoint}`;
+
+                // Simulate progress
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 20;
+                    if (progress > 90) progress = 90;
+                    progressFill.style.width = progress + '%';
+                }, 200);
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                clearInterval(interval);
+                progressFill.style.width = '100%';
+
+                if (!response.ok) {
+                    throw new Error(await response.text() || 'Conversion failed');
+                }
+
+                // Get the blob
+                const blob = await response.blob();
+                resultUrl = URL.createObjectURL(blob);
+                
+                // Show result
+                document.getElementById('result-container').style.display = 'block';
+                document.getElementById('downloadBtn').disabled = false;
+                
+                // Show success message
+                const resultDiv = document.querySelector('.result-card .file-info');
+                const fileSize = (blob.size / 1024 / 1024).toFixed(2);
+                resultDiv.innerHTML = `
+                    <div>
+                        <i class="fas fa-check-circle" style="color: #10B981; font-size: 24px;"></i>
+                        <span style="font-weight: 600; margin-left: 10px;">Conversion Complete!</span>
+                        <span style="font-size: 14px; color: #6B7280; margin-left: 10px;">(${fileSize} MB)</span>
+                    </div>
+                    <div>
+                        <button class="download-btn" id="downloadBtn">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                `;
+                
+                // Re-bind download button
+                document.getElementById('downloadBtn').addEventListener('click', downloadFile);
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+                document.querySelector('.progress-bar').style.display = 'none';
+                document.getElementById('fileInput').value = '';
+            }
+        }
+
+        function downloadFile() {
+            if (resultUrl) {
+                const a = document.createElement('a');
+                a.href = resultUrl;
+                a.download = getDefaultFileName();
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+        }
+
+        function getDefaultFileName() {
+            const extensions = {
+                'pdf-to-word': 'converted.docx',
+                'word-to-pdf': 'converted.pdf',
+                'ppt-to-pdf': 'converted.pdf',
+                'pdf-to-ppt': 'converted.pptx',
+                'pdf-to-excel': 'converted.xlsx',
+                'excel-to-pdf': 'converted.pdf',
+                'merge-pdf': 'merged.pdf',
+                'split-pdf': 'split_pages.zip'
+            };
+            return extensions[currentTool] || 'converted_file';
+        }
+
+        function clearResults() {
+            document.getElementById('result-container').style.display = 'none';
+            resultUrl = '';
+        }
+
+        // Initialize
+        updateUploadLabel();
+    </script>
+</body>
+</html>
