@@ -11,10 +11,6 @@ from pypdf import PdfReader, PdfWriter
 from docx import Document
 from pptx import Presentation
 from openpyxl import Workbook, load_workbook
-try:
-    import pythoncom
-except ImportError:
-    pythoncom = None
 import asyncio
 from typing import List
 import zipfile
